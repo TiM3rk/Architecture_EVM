@@ -1,0 +1,77 @@
+__resume_from_exception:
+    mfc0 $k0, $14
+
+todo_1:
+    addiu $k0, $k0, 4          # TODO 1: пропустить 4 байта
+    mtc0 $k0, $14
+
+__exception:
+    beq  $k1, 12, __overflow_exception
+
+todo_2:
+    beq  $k1, 4, __bad_address_exception     # TODO 2
+    beq  $k1, 13, __trap_exception            # TODO 2
+
+todo_3:
+    lw   $s0, 0xffff0000
+
+    ori  $s1, $s0, 0x0002     # TODO 3: установить бит 1 (Interrupt Enable)
+
+    sw   $s1, 0xffff0000
+
+__keyboard_interrupt:
+todo_4:
+    lw   $k1, 0xffff0004      # TODO 4: прочитать код символа
+    move $a0, $k1             # TODO 4
+    li   $v0, 11              # TODO 4: syscall 11 — вывод символа
+    syscall                   # TODO 4
+
+    j    __resume
+
+
+
+Полный исправленный вариант ключевых фрагментов
+
+
+
+main:
+    li   $s0, 0x7fffffff
+    addi $s1, $s0, 1        # Overflow (ExcCode = 12)
+    lw   $s0, 0($zero)      # Bad address (ExcCode = 4)
+    teqi $zero, 0           # Trap (ExcCode = 13)
+
+todo_3:
+    lw   $s0, 0xffff0000
+    ori  $s1, $s0, 0x0002   # TODO 3
+    sw   $s1, 0xffff0000
+
+infinite_loop:
+    addiu $s0, $s0, 1
+    j     infinite_loop
+
+# ... (обработчик) ...
+
+__exception:
+    beq  $k1, 12, __overflow_exception
+todo_2:
+    beq  $k1, 4, __bad_address_exception
+    beq  $k1, 13, __trap_exception
+
+# ... (метки обработчиков) ...
+
+__keyboard_interrupt:
+todo_4:
+    lw   $k1, 0xffff0004
+    move $a0, $k1
+    li   $v0, 11
+    syscall
+
+    j    __resume
+
+# ... (ниже) ...
+
+__resume_from_exception:
+    mfc0 $k0, $14
+todo_1:
+    addiu $k0, $k0, 4       # TODO 1
+    mtc0 $k0, $14
