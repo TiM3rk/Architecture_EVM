@@ -1,0 +1,11 @@
+loop:
+addu $5, $4, $6
+addiu $6, $zero, 2220
+lw $5, 4($6)
+ori $5, $5, 0x0001   
+sw $5, 8($6)
+addiu $4, $zero, 4
+label1:
+addiu $4, $4, -4
+beq $zero, $4, label1
+j loop
